@@ -1,0 +1,12 @@
+{
+  "name": "mikrotik-vouchers",
+  "private": true,
+  "workspaces": [
+    "apps/frontend",
+    "apps/backend"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace frontend",
+    "typecheck": "npm run typecheck --workspace backend"
+  }
+}

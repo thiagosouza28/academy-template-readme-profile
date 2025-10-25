@@ -1,85 +1,133 @@
-# academy-template-readme-profile
+# MikroTik Hotspot Voucher Manager
 
-# Oi, me chamo [Seu nome aqui] 👋
+Aplicação full-stack para gerenciamento de vouchers de hotspot MikroTik com sincronização automática via RouterOS API. O projeto foi construído com foco em UX moderna (glassmorphism + gradientes), suporte bilíngue e integração robusta entre funções serverless na Vercel e banco Cloudflare D1.
 
-### Sobre mim
+## Visão Geral
 
-💻 Eu sou um desenvolvedor [Front-End | Back-End | Fullstack]
+- **Frontend:** React + TypeScript + Tailwind CSS (Vite)
+- **Backend:** Hono rodando em função serverless da Vercel (Node.js) com Cloudflare D1 via API HTTP
+- **Banco:** Cloudflare D1 (SQLite)
+- **Integração:** [`node-routeros`](https://github.com/truenas/node-routeros) para comunicação com o RouterOS
+- **Design System:** Gradientes roxo/azul, cartões glassmorphism, ícones Lucide, notificações flutuantes e responsividade mobile-first.
 
-<!-- Isso é um comentário, não irá aparecer no seu perfil
-(Abaixo você seleciona o curso que você está fazendo no momento) -->
+## Estrutura do Projeto
 
-🎓 Eu estudo [[Desenvolvimento de Software Fullstack](https://cubos.academy/cursos/desenvolvimento-de-software-v2) | [Desenvolvimento de Software com Foco em Back-End](https://cubos.academy/cursos/desenvolvimento-de-software-v2) | Outro ] @ [ [Cubos Academy](https://cubos.academy/) | Faculdade | Escola | Curso]
+```
+.
+├── apps
+│   ├── backend        # Core da API (Hono + integração MikroTik + repositórios D1)
+│   └── frontend       # SPA React + Tailwind + React Query
+├── api                # Função serverless Vercel que publica o app Hono
+├── package.json       # workspaces
+└── README.md
+```
 
-👩‍💻 Atualmente eu trabalho como [Cargo] @ [Empresa atual]
+## Configuração
 
-🔎 Também sou curioso sobre [Temas que você gosta]
+### Pré-requisitos
 
-✒️ Eu gosto de no meu tempo livre [Coisas que você gosta de fazer no tempo livre];
+- Node.js 18+
+- Conta Cloudflare com banco D1 provisionado
+- Roteador MikroTik com acesso via API habilitado
 
-📚 Lendo: [Livro que está lendo atualmente]
+### Instalação
 
-### Eu já trabalhei com... 🔧
+```bash
+npm install
+```
 
-**Tecnologias e Ferramentas**
+### Variáveis de Ambiente
 
-<!-- (Aqui você pode adicionar tecnologias que aprendeu no curso, já listamos algumas delas, e outras que já domina)) -->
+Defina as variáveis a seguir no projeto da Vercel (ou em um arquivo `.env` ao rodar com `vercel dev`):
 
-![HTML5](https://img.shields.io/badge/html5-%23E34F26.svg?style=for-the-badge&logo=html5&logoColor=white)
-![CSS3](https://img.shields.io/badge/css3-%231572B6.svg?style=for-the-badge&logo=css3&logoColor=white)
-![JavaScript](https://img.shields.io/badge/javascript-%23323330.svg?style=for-the-badge&logo=javascript&logoColor=%23F7DF1E)
-![React](https://img.shields.io/badge/react-%2320232a.svg?style=for-the-badge&logo=react&logoColor=%2361DAFB)
-![NodeJS](https://img.shields.io/badge/node.js-6DA55F?style=for-the-badge&logo=node.js&logoColor=white)
-![TypeScript](https://img.shields.io/badge/typescript-%23007ACC.svg?style=for-the-badge&logo=typescript&logoColor=white)
-![Postgres](https://img.shields.io/badge/postgres-%23316192.svg?style=for-the-badge&logo=postgresql&logoColor=white)
-![Git](https://img.shields.io/badge/git-%23F05033.svg?style=for-the-badge&logo=git&logoColor=white)
-![GitHub](https://img.shields.io/badge/github-%23121011.svg?style=for-the-badge&logo=github&logoColor=white)
-![Figma](https://img.shields.io/badge/figma-%23F24E1E.svg?style=for-the-badge&logo=figma&logoColor=white)
-![VS Code](https://img.shields.io/badge/VS%20Code-0078d7.svg?style=for-the-badge&logo=visual-studio-code&logoColor=white)
+| Variável                       | Onde é usada | Descrição |
+| ------------------------------ | ------------ | --------- |
+| `MIKROTIK_IP`                  | API          | Endereço IP/host do roteador |
+| `MIKROTIK_USERNAME`           | API          | Usuário administrativo do MikroTik |
+| `MIKROTIK_PASSWORD`           | API          | Senha do usuário administrativo |
+| `CLOUDFLARE_ACCOUNT_ID`       | API          | ID da conta Cloudflare que hospeda o D1 |
+| `CLOUDFLARE_D1_DATABASE_ID`   | API          | ID do banco D1 (ex: UUID) |
+| `CLOUDFLARE_API_TOKEN`        | API          | Token API com permissão `D1 Database -> Edit` |
+| `VITE_API_BASE_URL`           | Frontend     | URL pública da API (ex: `https://seu-projeto.vercel.app`) — deixe vazio para usar o mesmo domínio
 
-<!-- (Já colocar tecnologias do On Demand que aprende no curso)) -->
+> 💡 A API utiliza a interface HTTP pública do D1, portanto não é necessário configurar bindings Workers.
 
-### Eu estou estudando... 🧩
-<!-- (Aqui você pode adicionar tecnologias que está estudando, inclusive para aumentar essa lista você listamos algumas das tecnologias ensinadas na nossa [Assinatura On Demand](https://cubos.academy/cubosondemand)) -->
+### Executando em desenvolvimento
 
-![React](https://img.shields.io/badge/react-%2320232a.svg?style=for-the-badge&logo=react&logoColor=%2361DAFB)
-![NodeJS](https://img.shields.io/badge/node.js-6DA55F?style=for-the-badge&logo=node.js&logoColor=white)
-![Vue.js](https://img.shields.io/badge/vuejs-%2335495e.svg?style=for-the-badge&logo=vuedotjs&logoColor=%234FC08D)
-![Java](https://img.shields.io/badge/java-%23ED8B00.svg?style=for-the-badge&logo=openjdk&logoColor=white)
-![Next JS](https://img.shields.io/badge/Next-black?style=for-the-badge&logo=next.js&logoColor=white)
+1. Instale dependências na raiz do monorepo:
 
-<!-- (Você pode adicionar novas tecnologias insira ![Nome da Tecnologia](https://img.shields.io/badge/-[Nome da tecnologia]-[Cor do fundo]?style=flat-square&logo=[Nome da tecnologia])) -->
+   ```bash
+   npm install
+   ```
 
-### Cursos realizados 🤓
+2. Suba a função serverless localmente com o CLI da Vercel (necessário `npm i -g vercel` ou `npx vercel dev`):
 
-<!-- (Aqui você pode adicionar cursos que você já fez) -->
+   ```bash
+   npx vercel dev
+   ```
 
-![DDS Cubos Academy](https://img.shields.io/badge/-DDS%20Cubos%20Academy-19272E?style=for-the-badge&?logo=data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAOCAYAAAAfSC3RAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAEQSURBVHgBjZLNTcNAEIXfrJMoPSAkpwNTAaYCSAfugD0GThzgjOiADhAdhApwB1l+JK6cI3aHGWstbeKNnJFWtsffm3myHyDFzFbOhsfrXU6DKGqiqMZIKRNZizhlIPrGbfWFVdf/xM2VPqfiidxXRLQezqdHg8L9YOUCzEsAXXRdYUVYTnKWBC4DUCvMMDUB7hT3O8NNTugFRoQJdB3gX/eZ7MYejpurP8yXA0a/sfimXZvFZovpYoqtlSHnJ3g4S0WqMRmbVi7tAndOXl568FPOlck0Olh/BYNKj9l6VJjCYrFh8JtuPiT86ANAmP96hKXCjOIZmNl9QWTbNKc1RiqJXNM3NK/tESF3XU6l/gHnFvELsPPX8gAAAABJRU5ErkJggg==&link=https://cubos.academy/)
-![DBE Cubos Academy](https://img.shields.io/badge/-DBE%20Cubos%20Academy-19272E?style=for-the-badge&?logo=data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAOCAYAAAAfSC3RAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAEQSURBVHgBjZLNTcNAEIXfrJMoPSAkpwNTAaYCSAfugD0GThzgjOiADhAdhApwB1l+JK6cI3aHGWstbeKNnJFWtsffm3myHyDFzFbOhsfrXU6DKGqiqMZIKRNZizhlIPrGbfWFVdf/xM2VPqfiidxXRLQezqdHg8L9YOUCzEsAXXRdYUVYTnKWBC4DUCvMMDUB7hT3O8NNTugFRoQJdB3gX/eZ7MYejpurP8yXA0a/sfimXZvFZovpYoqtlSHnJ3g4S0WqMRmbVi7tAndOXl568FPOlck0Olh/BYNKj9l6VJjCYrFh8JtuPiT86ANAmP96hKXCjOIZmNl9QWTbNKc1RiqJXNM3NK/tESF3XU6l/gHnFvELsPPX8gAAAABJRU5ErkJggg==&link=https://cubos.academy/)
+   O endpoint será exposto em `http://localhost:3000/api/...`.
 
-<!--
-Substitua o usuário lbguilherme pelo seu usuário no GitHub.
--->
+3. Em outro terminal, execute o frontend:
 
-### GitHub Stats ⚡
-<div>
-<a href="https://github.com/lbguilherme">
-<img height="180em" src="https://github-readme-stats.vercel.app/api/top-langs/?username=lbguilherme&layout=compact&langs_count=7&theme=dracula"/>
-<img height="180em" src="https://github-readme-stats.vercel.app/api?username=lbguilherme&show_icons=true&theme=dracula&include_all_commits=true&count_private=true"/>
-</div>
+   ```bash
+   cd apps/frontend
+   npm run dev
+   ```
 
-### Entre em contato comigo! 📭
-<div>
-<a href="https://www.youtube.com/seu-usuário-aqui" target="_blank"><img src="https://img.shields.io/badge/YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white" target="_blank"></a>
-<a href="https://instagram.com/seu-usuário-aqui" target="_blank"><img src="https://img.shields.io/badge/-Instagram-%23E4405F?style=for-the-badge&logo=instagram&logoColor=white" target="_blank"></a>
-<a href="https://www.twitch.tv/seu-usuário-aqui" target="_blank"><img src="https://img.shields.io/badge/Twitch-9146FF?style=for-the-badge&logo=twitch&logoColor=white" target="_blank"></a>
-<a href="https://www.linkedin.com/in/seu-usuário-aqui" target="_blank"><img src="https://img.shields.io/badge/-LinkedIn-%230077B5?style=for-the-badge&logo=linkedin&logoColor=white" target="_blank"></a>   
-</div>
+   Certifique-se de definir `VITE_API_BASE_URL=http://localhost:3000` em um `.env.local` dentro de `apps/frontend` para que as chamadas apontem para a função local.
 
+### Deploy na Vercel
 
+1. Crie o banco D1 (pode usar o script `apps/backend/migrations/0001_init.sql`).
+2. Gere um token API com permissão `Account.D1 -> Edit`.
+3. Crie um projeto na Vercel apontando para este repositório. O arquivo `vercel.json` já configura o build da SPA e a função serverless.
+4. Cadastre todas as variáveis listadas acima no dashboard da Vercel.
+5. Faça o deploy (`git push` → a Vercel acionará build automático). O frontend será servido como site estático e as rotas `/api/*` serão atendidas pelo Hono.
 
-Esse template foi feito por <a href="https://cubos.academy/" target="_blank">Cubos Academy!</a> ✨
+## API HTTP
 
-<!--
-**academy-readme-template** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
--->
+| Método | Rota                       | Descrição                                |
+| ------ | -------------------------- | ---------------------------------------- |
+| GET    | `/api/vouchers`            | Lista vouchers com filtros `q` e `status`|
+| POST   | `/api/vouchers`            | Cria um novo voucher                     |
+| PUT    | `/api/vouchers/:id`        | Atualiza dados/status do voucher         |
+| DELETE | `/api/vouchers/:id`        | Remove um voucher                        |
+| GET    | `/api/mikrotik/test`       | Testa conectividade com o MikroTik       |
+| POST   | `/api/vouchers/:id/sync`   | Sincroniza voucher individual            |
+| POST   | `/api/vouchers/sync-all`   | Sincroniza todos os vouchers ativos      |
+
+Respostas de vouchers incluem campos derivados `dataLimitBytes` e `durationSeconds` para facilitar exibição e integração com o RouterOS.
+
+## UI & Experiência
+
+- Dashboard com métricas (total, ativos, inativos)
+- Cartões glassmorphism com status visual e ações rápidas
+- Modais para criação/edição com validações de formato (dados/duração)
+- Notificações temporárias (sucesso/erro/info)
+- Toggle de idioma (pt-BR / en-US)
+- Indicadores de conectividade MikroTik com teste em tempo real
+- Sincronização individual e em lote com feedback visual
+- Prévia estática disponível em `apps/frontend/preview/index.html` para demonstrar o layout mesmo sem instalar dependências
+
+## Banco de Dados
+
+Tabela `vouchers` utilizada pelo D1:
+
+```sql
+CREATE TABLE vouchers (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  device_id TEXT NOT NULL UNIQUE,
+  password TEXT NOT NULL,
+  data_limit TEXT NOT NULL,
+  duration TEXT NOT NULL,
+  username TEXT,
+  is_active BOOLEAN DEFAULT 1,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+## Licença
+
+MIT

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MikroTik Voucher Manager – Preview</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              inter: ['Inter', 'sans-serif']
+            }
+          }
+        }
+      };
+    </script>
+    <style>
+      body {
+        font-family: 'Inter', sans-serif;
+        min-height: 100vh;
+        background: radial-gradient(circle at top, rgba(76, 29, 149, 0.6), rgba(30, 64, 175, 0.45), rgba(49, 46, 129, 0.55));
+        color: #fff;
+      }
+      .backdrop-card {
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        backdrop-filter: blur(18px);
+      }
+      .status-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 9999px;
+      }
+    </style>
+  </head>
+  <body class="pb-16">
+    <div class="max-w-6xl mx-auto px-4 pt-12 space-y-10">
+      <header class="space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+          <div class="space-y-3">
+            <div class="flex items-center gap-3">
+              <h1 class="text-4xl font-semibold drop-shadow-lg">Gerenciador de Vouchers</h1>
+              <button class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-sm">
+                <span class="uppercase tracking-wide">PT</span>
+              </button>
+            </div>
+            <p class="text-white/70 max-w-xl text-lg">
+              Controle completo de acessos hotspot com sincronização MikroTik. Prévia estática com dados fictícios.
+            </p>
+          </div>
+          <div class="backdrop-card rounded-3xl p-6 shadow-xl w-full md:w-auto">
+            <div class="flex items-center gap-3">
+              <div class="p-3 rounded-full bg-white/10">
+                <svg id="router-icon" class="h-6 w-6 text-blue-200" stroke-width="1.5"></svg>
+              </div>
+              <div>
+                <h2 class="text-lg font-semibold">MikroTik</h2>
+                <p class="text-sm text-white/70">
+                  <span class="inline-flex items-center gap-2">
+                    <span class="status-dot bg-emerald-400 animate-pulse"></span>
+                    Conectado
+                  </span>
+                </p>
+              </div>
+              <span class="ml-auto px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/20 text-emerald-100">
+                Online
+              </span>
+            </div>
+            <div class="mt-5 flex flex-wrap items-center gap-3">
+              <button class="flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-sm">
+                <svg id="wifi-icon" class="h-4 w-4"></svg>
+                Testar conexão
+              </button>
+              <button class="flex items-center gap-2 px-4 py-2 rounded-full bg-indigo-500/10 hover:bg-indigo-500/20 text-sm">
+                <svg id="sync-icon" class="h-4 w-4"></svg>
+                Sincronizar ativos
+              </button>
+            </div>
+            <p class="text-xs text-white/60 mt-4">
+              Última verificação: <span class="text-white/80">Hoje, 14:32</span>
+            </p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="backdrop-card rounded-3xl p-6 shadow-lg">
+            <p class="text-sm text-white/60">Total</p>
+            <p class="mt-2 text-3xl font-semibold">42</p>
+          </div>
+          <div class="backdrop-card rounded-3xl p-6 shadow-lg">
+            <p class="text-sm text-white/60">Ativos</p>
+            <p class="mt-2 text-3xl font-semibold">36</p>
+          </div>
+          <div class="backdrop-card rounded-3xl p-6 shadow-lg">
+            <p class="text-sm text-white/60">Inativos</p>
+            <p class="mt-2 text-3xl font-semibold">6</p>
+          </div>
+        </div>
+      </header>
+
+      <section class="backdrop-card rounded-3xl p-6 shadow-2xl space-y-6">
+        <div class="flex flex-col lg:flex-row gap-4 lg:items-center lg:justify-between">
+          <div class="flex-1 flex items-center gap-3 bg-white/10 rounded-full px-4 py-2">
+            <svg id="search-icon" class="h-5 w-5 text-white/60"></svg>
+            <input
+              class="bg-transparent flex-1 text-sm focus:outline-none placeholder:text-white/60"
+              placeholder="Buscar por Device ID ou usuário..."
+              disabled
+            />
+            <span class="text-xs text-white/60">Atualizando...</span>
+          </div>
+          <div class="flex items-center gap-2 bg-white/10 rounded-full px-2 py-2">
+            <button class="px-4 py-2 rounded-full text-sm bg-indigo-500 text-white">Todos</button>
+            <button class="px-4 py-2 rounded-full text-sm text-white/70">Ativos</button>
+            <button class="px-4 py-2 rounded-full text-sm text-white/70">Inativos</button>
+          </div>
+          <button class="flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-500 hover:bg-emerald-400 text-black font-medium">
+            <svg id="plus-icon" class="h-4 w-4"></svg>
+            Novo voucher
+          </button>
+        </div>
+
+        <div id="voucher-grid" class="grid gap-6 md:grid-cols-2 xl:grid-cols-3"></div>
+      </section>
+    </div>
+
+    <template id="voucher-template">
+      <article class="backdrop-card rounded-3xl p-6 flex flex-col gap-4 shadow-lg">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="p-3 rounded-full bg-white/10 text-indigo-200">
+              <svg data-icon="wifi" class="h-6 w-6"></svg>
+            </div>
+            <div>
+              <h3 class="text-lg font-semibold" data-device></h3>
+              <p class="text-sm text-white/70" data-username></p>
+            </div>
+          </div>
+          <span data-status class="px-3 py-1.5 rounded-full text-xs font-medium border"></span>
+        </div>
+        <div class="grid grid-cols-2 gap-4 text-sm">
+          <div>
+            <p class="text-xs uppercase tracking-wide text-white/60">Senha</p>
+            <p class="mt-1 text-base font-mono" data-password></p>
+          </div>
+          <div>
+            <p class="text-xs uppercase tracking-wide text-white/60">Dados</p>
+            <p class="mt-1 text-base" data-data-limit></p>
+          </div>
+          <div>
+            <p class="text-xs uppercase tracking-wide text-white/60">Duração</p>
+            <p class="mt-1 text-base" data-duration></p>
+          </div>
+          <div>
+            <p class="text-xs uppercase tracking-wide text-white/60">Atualizado</p>
+            <p class="mt-1 text-base" data-updated></p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 pt-3 border-t border-white/10">
+          <button class="flex items-center gap-2 px-3 py-2 rounded-full bg-white/10 hover:bg-white/20 text-sm">
+            <svg data-icon="edit" class="h-4 w-4"></svg>
+            Editar
+          </button>
+          <button class="flex items-center gap-2 px-3 py-2 rounded-full bg-red-500/10 text-red-200 hover:bg-red-500/20 text-sm">
+            <svg data-icon="trash" class="h-4 w-4"></svg>
+            Excluir
+          </button>
+          <button class="flex items-center gap-2 px-3 py-2 rounded-full bg-indigo-500/10 text-indigo-200 hover:bg-indigo-500/20 text-sm">
+            <svg data-icon="sync" class="h-4 w-4"></svg>
+            Sincronizar
+          </button>
+          <span class="ml-auto flex items-center gap-2 text-sm text-white/70">
+            <svg data-icon="shield" class="h-4 w-4"></svg>
+            <span data-permission></span>
+          </span>
+        </div>
+      </article>
+    </template>
+
+    <script src="https://unpkg.com/lucide@0.372.0/dist/umd/lucide.min.js"></script>
+    <script>
+      const vouchers = [
+        {
+          device_id: 'ACME-ROUTER-001',
+          username: 'coworking-salao',
+          password: 'mk2024!',
+          data_limit: '150G',
+          duration: '30 dias',
+          updated_at: '23/10/2025 14:21',
+          is_active: true
+        },
+        {
+          device_id: 'EVENTO-POP1',
+          username: 'evento-vip',
+          password: 'vip-guest',
+          data_limit: '20G',
+          duration: '12 horas',
+          updated_at: '23/10/2025 13:02',
+          is_active: true
+        },
+        {
+          device_id: 'KIOSK-02',
+          username: null,
+          password: 'mk-offline',
+          data_limit: '5G',
+          duration: '7 dias',
+          updated_at: '21/10/2025 09:45',
+          is_active: false
+        }
+      ];
+
+      const formatStatus = (active) => ({
+        label: active ? 'Ativo' : 'Inativo',
+        classes: active
+          ? 'bg-emerald-500/20 text-emerald-100 border border-emerald-400/40'
+          : 'bg-slate-500/20 text-slate-200 border border-slate-400/40',
+        permission: active ? 'Permitido' : 'Bloqueado'
+      });
+
+      const grid = document.getElementById('voucher-grid');
+      const template = document.getElementById('voucher-template');
+
+      vouchers.forEach((voucher) => {
+        const clone = template.content.cloneNode(true);
+        clone.querySelector('[data-device]').textContent = voucher.device_id;
+        const username = clone.querySelector('[data-username]');
+        if (voucher.username) {
+          username.textContent = voucher.username;
+        } else {
+          username.remove();
+        }
+        clone.querySelector('[data-password]').textContent = voucher.password;
+        clone.querySelector('[data-data-limit]').textContent = voucher.data_limit;
+        clone.querySelector('[data-duration]').textContent = voucher.duration;
+        clone.querySelector('[data-updated]').textContent = voucher.updated_at;
+        const status = formatStatus(voucher.is_active);
+        const statusEl = clone.querySelector('[data-status]');
+        statusEl.textContent = status.label;
+        statusEl.className = `${statusEl.className} ${status.classes}`;
+        clone.querySelector('[data-permission]').textContent = status.permission;
+        clone.querySelectorAll('svg[data-icon]').forEach((icon) => {
+          const name = icon.getAttribute('data-icon');
+          if (name) {
+            icon.setAttribute('data-lucide', name);
+            icon.removeAttribute('data-icon');
+          }
+        });
+        grid.appendChild(clone);
+      });
+
+      if (window.lucide) {
+        window.lucide.createIcons({ attrs: { stroke: 'currentColor', 'stroke-width': 1.75 } });
+      }
+
+      // Setup top-level icons
+      const iconsToInit = [
+        ['router-icon', 'router'],
+        ['wifi-icon', 'wifi'],
+        ['sync-icon', 'refresh-ccw'],
+        ['search-icon', 'search'],
+        ['plus-icon', 'plus']
+      ];
+
+      window.addEventListener('DOMContentLoaded', () => {
+        if (!window.lucide) return;
+        iconsToInit.forEach(([id, icon]) => {
+          const node = document.getElementById(id);
+          if (node) {
+            node.setAttribute('data-lucide', icon);
+          }
+        });
+        window.lucide.createIcons({ attrs: { stroke: 'currentColor', 'stroke-width': 1.75 } });
+      });
+    </script>
+  </body>
+</html>
